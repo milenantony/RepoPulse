@@ -1,0 +1,10 @@
+<footer class="identity-footer workspace-footer">
+  <div class="identity-footer-grid">
+    <div class="footer-brand"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>RepoPulse</a>
+      <p>Follow the evidence behind repository health, contribution readiness, and project activity.</p></div>
+    <nav aria-label="Product"><h2>Product</h2><a href="/#overview">Why RepoPulse</a><a href="/how-it-works">How it works</a><a href="/scoring">How scoring works</a></nav>
+    <nav aria-label="Workspace links"><h2>Workspace</h2><a href="/workspace/">Open workspace</a>
+      {% if not user.is_authenticated %}<a href="/guest">Try a guest analysis</a><a href="/register/">Create an account</a>{% endif %}
+    </nav>
+  </div>
+</footer>

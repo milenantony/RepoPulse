@@ -1,0 +1,48 @@
+.scoring-intro {
+  position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(45rem, 100svh);
+  padding-block: calc(var(--header) + clamp(2.8rem, 8vw, 7rem)) clamp(2.8rem, 6vw, 5rem);
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+}
+.scoring-art { position: absolute; inset: 0; z-index: -2; }
+.scoring-art img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: right center; }
+.scoring-intro::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0a0e17e8, #0a0e1766 40%, transparent 70%); }
+.scoring-intro .hero-description { max-width: 40rem; }
+.scoring-section { padding-block: clamp(2.6rem, 6vw, 5.5rem); }
+.scoring-flow { margin: 1.5rem 0 0; }
+.scoring-flow ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.scoring-flow li { position: relative; padding: clamp(.95rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.scoring-flow li:not(:last-child)::after { content: ""; position: absolute; width: 1.05rem; height: 1px; top: 1.9rem; left: 100%; background: var(--accent); }
+.flow-index { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-bottom: .85rem; color: var(--base); background: var(--accent); border-radius: 50%; font-weight: 750; }
+.scoring-flow p { margin-top: .45rem; }
+.scoring-flow figcaption { margin-top: .9rem; max-width: 57rem; color: var(--muted); line-height: 1.6; }
+.scoring-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .7rem; margin-bottom: 1rem; }
+.scoring-section-head p { color: var(--accent); font-weight: 650; }
+.scoring-categories { border-top: 1px solid var(--line); margin: 0; }
+.scoring-categories > div { display: grid; grid-template-columns: minmax(13rem, .55fr) 1fr; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); padding-block: 1rem; }
+.scoring-categories dt { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .7rem; }
+.scoring-categories dt strong { font-size: 1.18rem; font-weight: 700; letter-spacing: -.02em; }
+.scoring-categories dt span { padding: .18rem .48rem; border: 1px solid var(--line); border-radius: .35rem; color: var(--accent); font-size: .9rem; font-weight: 650; white-space: nowrap; }
+.scoring-categories dd { margin: 0; }
+.scoring-example { border-block: 1px solid var(--line); background: var(--surface); }
+.scoring-example-inner { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(1rem, 4vw, 4rem); padding-block: clamp(2rem, 5vw, 4rem); }
+.scoring-example h2 + p { margin-top: .7rem; max-width: 38rem; }
+.scoring-example-card { border: 1px solid var(--line); border-radius: .6rem; padding: clamp(1.1rem, 3vw, 1.8rem); background: var(--base); }
+.example-number { font: 400 clamp(2.7rem, 6vw, 5rem)/1 var(--display-font); color: var(--accent); margin-bottom: .55rem; }
+.example-number span { color: var(--muted); font-size: .7em; }
+.scoring-example-card h3 + p { margin-top: .45rem; }
+.scoring-recommendations { margin-top: 1.25rem; padding: 1rem 1.15rem; border-left: 2px solid var(--accent); background: var(--surface); border-radius: .35rem; }
+.scoring-recommendations p { margin-top: .4rem; }
+@media (max-width: 920px) {
+  .scoring-flow ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scoring-flow li:nth-child(2)::after { display: none; }
+}
+@media (max-width: 640px) {
+  .scoring-intro { min-height: auto; gap: 1.2rem; padding-top: calc(var(--header) + 2.2rem); }
+  .scoring-art { position: relative; inset: auto; grid-row: 2; z-index: 0; width: calc(100% - 2 * var(--gutter)); margin-inline: auto; }
+  .scoring-art img { height: auto; border-radius: .55rem; }
+  .scoring-intro::before { display: none; }
+  .scoring-flow ol, .scoring-categories > div, .scoring-example-inner { grid-template-columns: minmax(0, 1fr); }
+  .scoring-flow li:not(:last-child)::after { display: block; width: 1px; height: 1.05rem; left: 1.9rem; top: 100%; }
+  .scoring-categories > div { gap: .45rem; }
+}

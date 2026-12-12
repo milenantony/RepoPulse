@@ -1,0 +1,146 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Analyze public GitHub repositories and review evidence-backed reports.">
+  <title>RepoPulse · {% if result_id %}Analysis results{% else %}Repository workspace{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'repopulse/workspace.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="topbar">
+    <a class="brand" href="{% url 'workspace' %}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>RepoPulse</a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Workspace">
+        <a href="/">Home</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/scoring">Scoring</a>
+        <a href="{% url 'workspace-next' %}"{% if not result_id %} aria-current="page"{% endif %}>Workspace</a>
+      </nav>
+      <form method="post" action="{% url 'workspace-logout' %}" class="account">
+        {% csrf_token %}<button class="quiet" type="submit">Sign out</button>
+      </form>
+    {% endif %}
+  </header>
+  <main id="main" tabindex="-1" class="workspace{% if result_id %} results-workspace{% endif %}"{% if result_id %} data-analysis-id="{{ result_id }}"{% endif %}>
+    {% if result_id %}
+      <div class="hero result-intro">
+        <a class="return-link" href="{% url 'workspace-next' %}">Back to workspace</a>
+      </div>
+    {% else %}
+      <div class="hero workspace-intro">
+        <h1>Repository workspace<span>.</span></h1>
+        <p>Analyze a public GitHub project and revisit the evidence behind your saved reports.</p>
+      </div>
+    {% endif %}
+    {% if user.is_authenticated %}
+      {% if not result_id %}
+      <section id="new-analysis" class="panel create-panel" aria-labelledby="new-title">
+        <div class="create-intro"><h2 id="new-title">New analysis</h2><p>Choose Quick for an evidence sample or Standard for specialist findings.</p></div>
+        <form id="analysis-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <label>Repository URL<input name="repository_url" type="url" placeholder="https://github.com/owner/repository" required maxlength="200"></label>
+            <label>Analysis mode<select name="mode"><option value="standard">Standard</option><option value="quick">Quick</option></select></label>
+            <button class="primary" type="submit">Run analysis</button>
+          </div>
+        </form>
+        <p id="form-message" class="message" aria-live="polite" hidden></p>
+      </section>
+      <div id="analyses" class="work-grid">
+        <section class="panel history" aria-labelledby="history-title">
+          <div class="section-row"><h2 id="history-title">Your analyses</h2><button id="refresh" class="quiet" type="button">Refresh</button></div>
+          <form id="analysis-filters" class="analysis-filters" role="search" aria-label="Filter analyses">
+            <label class="repository-filter">Search repositories
+              <input name="repository" type="search" placeholder="Owner or repository" autocomplete="off" aria-controls="analysis-list">
+            </label>
+            <label>Status
+              <select name="status" aria-controls="analysis-list">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="queued">Queued</option>
+                <option value="running">Running</option>
+                <option value="completed">Completed</option>
+                <option value="partial">Partial</option>
+                <option value="failed">Failed</option>
+              </select>
+            </label>
+            <label>Mode
+              <select name="mode" aria-controls="analysis-list">
+                <option value="">All modes</option>
+                <option value="standard">Standard</option>
+                <option value="quick">Quick</option>
+              </select>
+            </label>
+            <div id="filter-footer" class="filter-footer" hidden>
+              <p id="filter-summary" class="metadata" role="status" hidden></p>
+              <button class="quiet" type="reset">Clear filters</button>
+            </div>
+          </form>
+          <p id="list-message" class="message" aria-live="polite">Loading analyses…</p>
+          <ul id="analysis-list" class="analysis-list repository-cards"></ul>
+          <dialog id="delete-repository" aria-labelledby="delete-title" aria-describedby="delete-description">
+            <h2 id="delete-title">Delete saved repository?</h2>
+            <p id="delete-description"></p>
+            <p id="delete-error" class="message" role="alert" hidden></p>
+            <div class="dialog-actions">
+              <form method="dialog"><button class="quiet" type="submit" autofocus>Cancel</button></form>
+              <button id="confirm-delete" class="danger" type="button">Delete saved runs</button>
+            </div>
+          </dialog>
+        </section>
+      </div>
+      {% else %}
+        <section class="panel detail" aria-label="Analysis details" id="analysis-detail">
+          <div id="selection" hidden>
+            <div class="section-row detail-heading">
+              <div><p id="job-mode" class="metadata"></p><h1 id="job-title"></h1><p id="job-date" class="metadata"></p></div>
+              <span id="job-status" class="status"></span>
+            </div>
+            <div class="bookmark-row">
+              <button id="copy-bookmark" class="quiet" type="button">Copy analysis link</button>
+              <p id="bookmark-message" class="metadata" role="status" hidden></p>
+              <input id="bookmark-url" type="url" aria-label="Analysis bookmark URL" readonly hidden>
+            </div>
+            <div class="stage"><span id="job-stage" aria-live="polite"></span><span id="job-percent"></span></div>
+            <progress id="job-progress" max="100" value="0" aria-label="Analysis progress"></progress>
+            <p id="job-error" class="message" hidden></p>
+            <button id="retry" class="quiet" type="button" hidden>Retry analysis</button>
+            <div id="result-area" class="result-layout" hidden>
+              <div class="detail-nav" role="group" aria-label="Analysis views">
+                <button type="button" data-view="report" aria-pressed="true">Report</button>
+                <button type="button" data-view="readiness" aria-pressed="false">Readiness</button>
+                <button type="button" data-view="checklist" aria-pressed="false">Checklist</button>
+                <button type="button" data-view="evidence" aria-pressed="false">Evidence</button>
+                <button type="button" data-view="history" aria-pressed="false">Compare</button>
+                <button type="button" data-view="trends" aria-pressed="false">Trends</button>
+              </div>
+              <div id="detail-content" aria-live="polite"></div>
+            </div>
+          </div>
+          <p id="detail-message" class="message" aria-live="polite">Loading analysis…</p>
+        </section>
+      {% endif %}
+      <script type="module" src="{% static 'repopulse/workspace.js' %}"></script>
+    {% else %}
+      <div hidden>{% csrf_token %}</div>
+      <section class="panel workspace-entry" aria-label="Workspace access">
+        <div>
+          <h2>{% if result_id %}Sign in to open this report{% else %}Keep your analyses{% endif %}</h2>
+          <p>Sign in to access your saved reports and repository history.</p>
+          <a class="workspace-button" href="{% url 'workspace-login' %}?next={{ request.get_full_path|urlencode }}">Sign in</a>
+          <a href="{% url 'workspace-register' %}">Create an account</a>
+        </div>
+        <div>
+          <h2>Analyze as a guest</h2>
+          <p>Run a one-time analysis. Refreshing or leaving the page clears your report.</p>
+          <a class="workspace-button" href="/guest">Start guest analysis</a>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+  {% include "workspace-footer.html" %}
+</body>
+</html>
